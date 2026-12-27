@@ -48,11 +48,21 @@ $es_admin = !empty($_SESSION['administrador']) && $_SESSION['administrador'] == 
 
           <label class="tr-label" for="select_calidad">Calidad</label>
           <select id="select_calidad" class="tr-select">
+            <optgroup label="Conservar calidad">
             <option value="maxima">Máxima: sin diferencia visible, archivo más grande</option>
             <option value="alta" selected>Alta: diferencia casi imperceptible (recomendada)</option>
             <option value="ligera">Ligera: archivo más pequeño, puede notarse en escenas con movimiento</option>
+            </optgroup>
+            <optgroup label="Para enviar por WhatsApp">
+            <option value="whatsapp64">WhatsApp: hasta 64 MB (recomendada para WhatsApp)</option>
+            <option value="whatsapp16">WhatsApp ligero: hasta 16 MB (envío rápido, menos calidad)</option>
+            </optgroup>
           </select>
-          <p class="cv-nota">
+          <p class="cv-nota" id="nota_whatsapp" style="display:none;">
+            Se baja la resolución y la calidad solo lo necesario para no pasar del tamaño elegido.
+            Mientras más largo sea el video, menos nítido quedará. Guarda el original.
+          </p>
+          <p class="cv-nota" id="nota_calidad">
             Se conservan la resolución y los cuadros por segundo. El resultado es un MP4 (H.264)
             que se reproduce en cualquier dispositivo. Guarda el original si lo vas a editar después.
           </p>
