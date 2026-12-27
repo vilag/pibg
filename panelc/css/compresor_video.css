@@ -1,0 +1,31 @@
+/* Complementa a transcriptor.css (tarjetas, zona de arrastre, botones y avisos) */
+.cv-nota { font-size: .8rem; color: #64748b; line-height: 1.55; margin: 12px 0 0; }
+#archivo_info .archivo-datos { min-width: 0; }
+
+#progreso_video {
+  display: none;
+  margin-top: 14px;
+  background: #f0f6ff;
+  border: 1px solid #c8dbf5;
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.cv-progreso-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  font-size: .82rem;
+  color: #475569;
+}
+
+.cv-cifras { display: flex; gap: 12px; margin-bottom: 16px; }
+.cv-cifra { flex: 1; background: #f8fafd; border: 1px solid #e2e8f4; border-radius: 10px; padding: 12px 14px; }
+.cv-cifra span { display: block; font-size: .76rem; color: #64748b; }
+.cv-cifra strong { font-size: 1.1rem; color: #1D4268; }
+#video_resultado { width: 100%; max-height: 420px; background: #000; border-radius: 10px; }
+a.tr-btn-sec { display: inline-flex; align-items: center; text-decoration: none; }
+a.cv-descargar, a.cv-descargar:hover { background: #1D4268 !important; border-color: #1D4268; color: #fff; }
+
+@media (max-width: 580px) { .cv-cifras { flex-direction: column; } }
