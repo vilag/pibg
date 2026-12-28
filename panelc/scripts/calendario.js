@@ -231,6 +231,22 @@ var cal_pdf_eventos = [];
 // pagina.
 var cal_pdf_no_transmite_conocidas = [];
 
+// Cambiar el año no altera la tabla ya analizada (se perderian las ediciones
+// hechas a mano), asi que se avisa que hay que volver a analizar.
+var cal_pdf_anio_analizado = ''; // valor del selector con el que se analizo la tabla actual
+var cal_pdf_msg_resultado = '';
+
+function cal_pdf_anio_pendiente() {
+	return cal_pdf_eventos.length > 0 && document.getElementById('cal_pdf_anio').value !== cal_pdf_anio_analizado;
+}
+
+function cal_pdf_anio_cambiado() {
+	if (!cal_pdf_eventos.length || document.getElementById('cal_pdf_btn_analizar').disabled) return;
+	document.getElementById('cal_pdf_estado').textContent = cal_pdf_anio_pendiente()
+		? 'Cambiaste el año: da clic en "Analizar PDF" para recalcular las fechas y los días.'
+		: cal_pdf_msg_resultado;
+}
+
 function cal_analizar_pdf() {
 	var input = document.getElementById('cal_pdf_input');
 	if (!input.files || !input.files[0]) {
@@ -240,6 +256,8 @@ function cal_analizar_pdf() {
 
 	var fd = new FormData();
 	fd.append('pdf', input.files[0]);
+	var anioPedido = document.getElementById('cal_pdf_anio').value;
+	fd.append('anio', anioPedido);
 
 	document.getElementById('cal_pdf_btn_analizar').disabled = true;
 	document.getElementById('cal_pdf_estado').textContent = 'Analizando PDF, esto puede tardar unos segundos…';
@@ -274,10 +292,16 @@ function cal_analizar_pdf() {
 				});
 				var sinDuplicados = cal_pdf_quitar_duplicados(mapeados);
 				cal_pdf_eventos = sinDuplicados.eventos;
+				cal_pdf_anio_analizado = anioPedido;
 				var msgDuplicados = sinDuplicados.duplicados > 0
 					? (' Se omitieron ' + sinDuplicados.duplicados + ' actividades duplicadas encontradas en el PDF.')
 					: '';
-				document.getElementById('cal_pdf_estado').textContent = 'Se encontraron ' + cal_pdf_eventos.length + ' actividades (año ' + res.anio + ').' + msgDuplicados + ' Marca con el check las que quieras registrar (o usa "Marcar todas").';
+				var msgAnio = 'año ' + res.anio;
+				if (res.anio_detectado && res.anio_detectado !== res.anio) msgAnio += ', el PDF dice ' + res.anio_detectado;
+				if (!res.anio_detectado && anioPedido === '') msgAnio += ', no se encontró el año en el PDF y se usó el actual';
+				cal_pdf_msg_resultado = 'Se encontraron ' + cal_pdf_eventos.length + ' actividades (' + msgAnio + ').' + msgDuplicados + ' Marca con el check las que quieras registrar (o usa "Marcar todas").';
+				document.getElementById('cal_pdf_estado').textContent = cal_pdf_msg_resultado;
+				cal_pdf_anio_cambiado(); // por si se cambio el año mientras se analizaba
 				cal_pdf_poblar_filtro_anios();
 				cal_pdf_render_tabla();
 			});
@@ -514,6 +538,10 @@ var cal_pdf_guardando = false;
 
 function cal_pdf_registrar_seleccionadas() {
 	if (cal_pdf_guardando) return; // evita doble envio por clics repetidos
+	if (cal_pdf_anio_pendiente()) {
+		bootbox.alert('Cambiaste el año del calendario. Da clic en "Analizar PDF" para recalcular las fechas antes de registrar.');
+		return;
+	}
 
 	var seleccionados = cal_pdf_eventos.filter(function (e) { return e.seleccionado; });
 	if (!seleccionados.length) {

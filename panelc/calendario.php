@@ -113,9 +113,16 @@ $cal_pdf_categorias = [
                 <div class="card">
                     <div class="card-body">
                         <h4 class="card-title mb-3">Cargar actividades desde PDF</h4>
-                        <p class="text-muted" style="font-size: 13px;">Sube el PDF del calendario anual (una página por mes, tabla de Fecha/Actividad/Horario/Encargados). Se analiza y te muestra la lista antes de guardar nada — puedes editar, quitar o agregar actividades y seleccionar solo las que quieras registrar.</p>
+                        <p class="text-muted" style="font-size: 13px;">Sube el PDF del calendario anual (una página por mes, tabla de Fecha/Actividad/Horario/Encargados). Se analiza y te muestra la lista antes de guardar nada — puedes editar, quitar o agregar actividades y seleccionar solo las que quieras registrar. Si el PDF trae mal escrito el año, selecciona el correcto: con ese se calculan las fechas y los días.</p>
                         <div class="form-inline" style="gap: 10px;">
                             <input type="file" id="cal_pdf_input" accept="application/pdf" class="form-control" style="max-width: 320px; display: inline-block;">
+                            <label class="mb-0" for="cal_pdf_anio" style="font-size: 13px; color: #6c757d;">Año del calendario:</label>
+                            <select id="cal_pdf_anio" class="form-control" style="width: auto;" onchange="cal_pdf_anio_cambiado();">
+                                <option value="">Detectar del PDF</option>
+                                <?php for ($a = (int) date('Y') - 1; $a <= (int) date('Y') + 3; $a++): ?>
+                                <option value="<?php echo $a; ?>"><?php echo $a; ?></option>
+                                <?php endfor; ?>
+                            </select>
                             <button type="button" class="btn btn-primary" onclick="cal_analizar_pdf();" id="cal_pdf_btn_analizar">Analizar PDF</button>
                             <span id="cal_pdf_estado" style="margin-left: 10px; color: #6c757d;"></span>
                         </div>

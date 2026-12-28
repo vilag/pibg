@@ -30,9 +30,16 @@ function calendario_extraer_filas_pdf($rutaArchivo)
         }
 
         if ($anio === null) {
-            $todoElTexto = implode('', array_column($frags, 't'));
-            if (preg_match('/\b(20\d{2})\b/', $todoElTexto, $m)) {
-                $anio = (int) $m[1];
+            // Primero fragmento por fragmento: al unirlos el año puede quedar
+            // pegado a otra palabra ("2026ENERO") y no reconocerse. El texto
+            // unido queda de respaldo por si el PDF parte el año en pedazos.
+            $textos = array_column($frags, 't');
+            $textos[] = implode('', $textos);
+            foreach ($textos as $texto) {
+                if (preg_match('/\b(20\d{2})\b/', $texto, $m)) {
+                    $anio = (int) $m[1];
+                    break;
+                }
             }
         }
 
@@ -94,7 +101,8 @@ function calendario_extraer_filas_pdf($rutaArchivo)
         }
     }
 
-    return ['anio' => $anio ?: (int) date('Y'), 'filas' => $filas];
+    // anio_detectado es null si el PDF no trae ningun año en su texto.
+    return ['anio' => $anio ?: (int) date('Y'), 'anio_detectado' => $anio, 'filas' => $filas];
 }
 
 function calendario_pdf_normaliza($s)

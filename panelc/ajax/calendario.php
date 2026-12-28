@@ -47,16 +47,24 @@ switch ($_GET["op"]){
 				echo json_encode(['ok' => false, 'msg' => 'No se recibió el archivo PDF.']);
 				break;
 			}
+			// Año elegido por el usuario; vacio = usar el que diga el PDF. Sirve
+			// para los PDFs que traen mal escrito el año.
+			$anioElegido = trim($_POST['anio'] ?? '');
+			if ($anioElegido !== '' && !preg_match('/^20\d{2}$/', $anioElegido)) {
+				echo json_encode(['ok' => false, 'msg' => 'El año seleccionado no es válido.']);
+				break;
+			}
 			require_once "../config/calendario_pdf_parser.php";
 			try {
 				$res = calendario_extraer_filas_pdf($_FILES['pdf']['tmp_name']);
+				$anio = $anioElegido !== '' ? (int) $anioElegido : $res['anio'];
 				$eventos = [];
 				foreach ($res['filas'] as $fila) {
-					foreach (calendario_expandir_fila($res['anio'], $fila) as $ev) {
+					foreach (calendario_expandir_fila($anio, $fila) as $ev) {
 						$eventos[] = $ev;
 					}
 				}
-				echo json_encode(['ok' => true, 'anio' => $res['anio'], 'eventos' => $eventos]);
+				echo json_encode(['ok' => true, 'anio' => $anio, 'anio_detectado' => $res['anio_detectado'], 'eventos' => $eventos]);
 			} catch (\Throwable $e) {
 				echo json_encode(['ok' => false, 'msg' => 'No se pudo leer el PDF: ' . $e->getMessage()]);
 			}
