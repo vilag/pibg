@@ -1,4 +1,10 @@
-﻿<?php
+<?php
+session_start();
+$es_admin = isset($_SESSION['nombre']) && ($_SESSION['administrador'] ?? 0) == 1;
+if ($es_admin && empty($_SESSION['csrf_preguntas'])) {
+    $_SESSION['csrf_preguntas'] = bin2hex(random_bytes(32));
+}
+
 require('config/global.php');
 
 $table_name = 'semana_juventud';
@@ -59,9 +65,12 @@ $mysqli->close();
           <li><?= htmlspecialchars($p, ENT_QUOTES, 'UTF-8') ?></li>
         <?php endforeach; ?>
       </ol>
+      <?php if ($es_admin): ?>
       <form id="formEliminarTodo" method="post" action="eliminar_todo.php" onsubmit="return confirmarEliminar();">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_preguntas'], ENT_QUOTES, 'UTF-8') ?>">
         <button type="submit">🗑️ Eliminar todas las preguntas</button>
       </form>
+      <?php endif; ?>
     <?php endif; ?>
   </main>
 
