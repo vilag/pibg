@@ -1,0 +1,16 @@
+# Uso:  docker compose up -d --build   ->  http://localhost:8080
+#
+# No hay contenedor de base de datos: se usa la base remota de Hostinger
+# definida en config/global.php y panelc/config/global.php. Esos archivos solo
+# la eligen si se entra por "localhost" o "127.0.0.1".
+# OJO: es la base de producción; lo que se guarde aquí afecta al sitio real.
+name: pibg
+
+services:
+  web:
+    build: ./docker
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PIBG_PORT:-8080}:80"
+    volumes:
+      - .:/var/www/html
